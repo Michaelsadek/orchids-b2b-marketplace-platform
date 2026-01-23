@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import SellerOnboarding from '@/components/escrow/SellerOnboarding';
-import Navbar from '@/components/layout/Navbar';
+import { Navbar } from '@/components/layout/Navbar';
 
-export default function SellerOnboardingPage() {
+function SellerOnboardingContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const refresh = searchParams.get('refresh');
@@ -24,9 +24,17 @@ export default function SellerOnboardingPage() {
           <h1 className="text-3xl font-bold text-white mb-2">Payment Setup</h1>
           <p className="text-slate-400">Configure your account to receive payments from buyers</p>
         </div>
-        
+
         <SellerOnboarding onComplete={() => router.push('/seller')} />
       </main>
     </div>
+  );
+}
+
+export default function SellerOnboardingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full"></div></div>}>
+      <SellerOnboardingContent />
+    </Suspense>
   );
 }

@@ -38,7 +38,7 @@ export default function PricingPage() {
                     Simple, Transparent Pricing
                 </h1>
                 <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-                    Choose the plan that fits your business needs. Scale as you grow with TradeHub.
+                    Choose the plan that fits your business needs. Scale as you grow with Teleport.
                 </p>
             </div>
 
@@ -47,8 +47,8 @@ export default function PricingPage() {
                     <div
                         key={plan.name}
                         className={`relative p-8 rounded-3xl border ${plan.premium
-                                ? 'bg-gradient-to-b from-blue-600/20 to-emerald-600/20 border-emerald-500/50 scale-105 shadow-2xl shadow-emerald-500/20'
-                                : 'bg-slate-900/50 border-slate-800'
+                            ? 'bg-gradient-to-b from-blue-600/20 to-emerald-600/20 border-emerald-500/50 scale-105 shadow-2xl shadow-emerald-500/20'
+                            : 'bg-slate-900/50 border-slate-800'
                             } backdrop-blur-xl transition-all hover:translate-y-[-8px]`}
                     >
                         {plan.premium && (
@@ -75,8 +75,8 @@ export default function PricingPage() {
                         </ul>
 
                         <button className={`w-full py-4 rounded-xl font-bold transition-all ${plan.premium
-                                ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-                                : 'bg-slate-800 text-white hover:bg-slate-700'
+                            ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+                            : 'bg-slate-800 text-white hover:bg-slate-700'
                             }`}>
                             {plan.cta}
                         </button>

@@ -19,27 +19,33 @@ interface ShipmentTimelineProps {
 const MILESTONE_ORDER = [
   'ORDER_CONFIRMED',
   'PAYMENT_RECEIVED',
-  'PROCESSING',
-  'PACKED',
-  'PICKED_UP',
+  'PRODUCTION_STARTED',
+  'GOODS_READY',
+  'INSPECTION_PASSED',
+  'SHIPPED',
   'IN_TRANSIT',
-  'CUSTOMS_CLEARANCE_ORIGIN',
-  'CUSTOMS_CLEARANCE_DESTINATION',
+  'ARRIVED_AT_PORT',
+  'CUSTOMS_SUBMITTED',
+  'CUSTOMS_CLEARED',
   'OUT_FOR_DELIVERY',
-  'DELIVERED'
+  'DELIVERED',
+  'ACCEPTED_BY_BUYER'
 ];
 
 const MILESTONE_LABELS: Record<string, string> = {
   ORDER_CONFIRMED: 'Order Confirmed',
   PAYMENT_RECEIVED: 'Payment Received',
-  PROCESSING: 'Processing',
-  PACKED: 'Packed',
-  PICKED_UP: 'Picked Up',
+  PRODUCTION_STARTED: 'Production Started',
+  GOODS_READY: 'Goods Ready',
+  INSPECTION_PASSED: 'Inspection Passed',
+  SHIPPED: 'Shipped',
   IN_TRANSIT: 'In Transit',
-  CUSTOMS_CLEARANCE_ORIGIN: 'Customs (Origin)',
-  CUSTOMS_CLEARANCE_DESTINATION: 'Customs (Destination)',
+  ARRIVED_AT_PORT: 'Arrived at Port',
+  CUSTOMS_SUBMITTED: 'Customs Submitted',
+  CUSTOMS_CLEARED: 'Customs Cleared',
   OUT_FOR_DELIVERY: 'Out for Delivery',
   DELIVERED: 'Delivered',
+  ACCEPTED_BY_BUYER: 'Accepted by Buyer',
   EXCEPTION: 'Exception',
   RETURNED: 'Returned'
 };
@@ -86,7 +92,7 @@ export default function ShipmentTimeline({ events, currentStatus }: ShipmentTime
       {/* Progress Bar */}
       <div className="mb-8">
         <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-          <div 
+          <div
             className="h-full bg-green-500 transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
@@ -116,10 +122,9 @@ export default function ShipmentTimeline({ events, currentStatus }: ShipmentTime
                 {/* Content */}
                 <div className="flex-1 pb-4">
                   <div className="flex items-center justify-between">
-                    <h4 className={`font-medium ${
-                      status === 'completed' ? 'text-gray-900' :
+                    <h4 className={`font-medium ${status === 'completed' ? 'text-gray-900' :
                       status === 'current' ? 'text-blue-600' : 'text-gray-400'
-                    }`}>
+                      }`}>
                       {MILESTONE_LABELS[milestone] || milestone}
                     </h4>
                     {event?.timestamp && (
@@ -128,7 +133,7 @@ export default function ShipmentTimeline({ events, currentStatus }: ShipmentTime
                       </span>
                     )}
                   </div>
-                  
+
                   {event?.location && (
                     <p className="text-sm text-gray-500 mt-1">{event.location}</p>
                   )}

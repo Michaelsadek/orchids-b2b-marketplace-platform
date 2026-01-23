@@ -16,13 +16,13 @@ class SecureStorage {
   private static readonly ACCESS_TOKEN_KEY = 'at_secure';
   private static readonly REFRESH_TOKEN_KEY = 'rt_secure';
   private static readonly TOKEN_EXPIRY_KEY = 'token_expiry';
-  
+
   // Use memory for access token (more secure than localStorage)
   private static accessToken: string | null = null;
-  
+
   static setTokens(accessToken: string, refreshToken: string, expiresIn: number): void {
     this.accessToken = accessToken;
-    
+
     // Store refresh token in localStorage with encryption consideration
     // In production, use HttpOnly cookies instead
     if (typeof window !== 'undefined') {
@@ -30,23 +30,23 @@ class SecureStorage {
       localStorage.setItem(this.TOKEN_EXPIRY_KEY, String(Date.now() + expiresIn));
     }
   }
-  
+
   static getAccessToken(): string | null {
     return this.accessToken;
   }
-  
+
   static getRefreshToken(): string | null {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem(this.REFRESH_TOKEN_KEY);
   }
-  
+
   static isTokenExpired(): boolean {
     if (typeof window === 'undefined') return true;
     const expiry = localStorage.getItem(this.TOKEN_EXPIRY_KEY);
     if (!expiry) return true;
     return Date.now() >= parseInt(expiry);
   }
-  
+
   static isTokenExpiringSoon(): boolean {
     if (typeof window === 'undefined') return true;
     const expiry = localStorage.getItem(this.TOKEN_EXPIRY_KEY);
@@ -54,7 +54,7 @@ class SecureStorage {
     // Consider token expiring if less than 5 minutes left
     return Date.now() >= parseInt(expiry) - (5 * 60 * 1000);
   }
-  
+
   static clearTokens(): void {
     this.accessToken = null;
     if (typeof window !== 'undefined') {
@@ -63,7 +63,7 @@ class SecureStorage {
       localStorage.removeItem('auth-storage');
     }
   }
-  
+
   static setAccessToken(token: string): void {
     this.accessToken = token;
   }
@@ -104,7 +104,7 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    
+
     // Add CSRF token if available
     if (typeof window !== 'undefined') {
       const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -112,10 +112,10 @@ api.interceptors.request.use(
         config.headers['X-CSRF-Token'] = csrfToken;
       }
     }
-    
+
     // Add request ID for tracing
     config.headers['X-Request-ID'] = generateRequestId();
-    
+
     return config;
   },
   (error) => Promise.reject(error)
@@ -132,7 +132,7 @@ api.interceptors.response.use(
   },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
-    
+
     // Handle 401 - attempt token refresh
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
@@ -146,33 +146,33 @@ api.interceptors.response.use(
           return Promise.reject(err);
         });
       }
-      
+
       originalRequest._retry = true;
       isRefreshing = true;
-      
+
       const refreshToken = SecureStorage.getRefreshToken();
-      
+
       if (refreshToken) {
         try {
           const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
             refreshToken
           });
-          
+
           const { accessToken, expiresIn } = response.data;
           SecureStorage.setAccessToken(accessToken);
-          
+
           processQueue(null, accessToken);
-          
+
           originalRequest.headers.Authorization = `Bearer ${accessToken}`;
           return api(originalRequest);
         } catch (refreshError) {
           processQueue(refreshError as Error, null);
           SecureStorage.clearTokens();
-          
+
           if (typeof window !== 'undefined') {
             window.location.href = '/login?session=expired';
           }
-          
+
           return Promise.reject(refreshError);
         } finally {
           isRefreshing = false;
@@ -185,13 +185,13 @@ api.interceptors.response.use(
         }
       }
     }
-    
+
     // Handle rate limiting
     if (error.response?.status === 429) {
       const retryAfter = error.response.headers['retry-after'];
       console.warn(`Rate limited. Retry after ${retryAfter} seconds`);
     }
-    
+
     // Handle other errors
     return Promise.reject(sanitizeError(error));
   }
@@ -211,7 +211,7 @@ function generateRequestId(): string {
  */
 function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
   if (obj === null || obj === undefined) return obj;
-  
+
   if (Array.isArray(obj)) {
     return obj.map(item => {
       if (typeof item === 'object') return sanitizeObject(item as Record<string, unknown>);
@@ -219,7 +219,7 @@ function sanitizeObject(obj: Record<string, unknown>): Record<string, unknown> {
       return item;
     }) as unknown as Record<string, unknown>;
   }
-  
+
   const sanitized: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(obj)) {
     if (typeof value === 'string') {
@@ -256,7 +256,7 @@ function sanitizeError(error: AxiosError): Error {
   // Don't expose internal details in production
   if (process.env.NODE_ENV === 'production') {
     const sanitizedError = new Error(
-      error.response?.data?.message || 'An error occurred'
+      (error.response?.data as any)?.message || 'An error occurred'
     );
     (sanitizedError as any).status = error.response?.status;
     return sanitizedError;
@@ -285,27 +285,27 @@ export function isValidEmail(email: string): boolean {
  */
 export function validatePassword(password: string): { valid: boolean; errors: string[] } {
   const errors: string[] = [];
-  
+
   if (password.length < 8) errors.push('Password must be at least 8 characters');
   if (!/[A-Z]/.test(password)) errors.push('Password must contain uppercase letter');
   if (!/[a-z]/.test(password)) errors.push('Password must contain lowercase letter');
   if (!/\d/.test(password)) errors.push('Password must contain a number');
   if (!/[!@#$%^&*(),.?":{}|<>]/.test(password)) errors.push('Password must contain special character');
-  
+
   return { valid: errors.length === 0, errors };
 }
 
 // ==================== AUTH FUNCTIONS ====================
 
 export async function login(email: string, password: string) {
-  const response = await api.post('/auth/login', { 
-    email: sanitizeInput(email), 
-    password 
+  const response = await api.post('/auth/login', {
+    email: sanitizeInput(email),
+    password
   });
-  
+
   const { accessToken, refreshToken, expiresIn, user } = response.data;
   SecureStorage.setTokens(accessToken, refreshToken, expiresIn);
-  
+
   return { user, accessToken };
 }
 
@@ -322,11 +322,11 @@ export async function logout() {
 export async function refreshAccessToken() {
   const refreshToken = SecureStorage.getRefreshToken();
   if (!refreshToken) throw new Error('No refresh token');
-  
+
   const response = await api.post('/auth/refresh', { refreshToken });
   const { accessToken, expiresIn } = response.data;
   SecureStorage.setAccessToken(accessToken);
-  
+
   return accessToken;
 }
 
@@ -334,24 +334,24 @@ export async function refreshAccessToken() {
 
 // Compliance API
 export const complianceApi = {
-  checkCompliance: (data: ComplianceCheckRequest) => 
+  checkCompliance: (data: ComplianceCheckRequest) =>
     api.post<ComplianceCheckResponse>('/compliance/check', data),
   getRules: () => api.get<ComplianceRule[]>('/compliance/rules'),
-  createRule: (data: CreateComplianceRuleRequest) => 
+  createRule: (data: CreateComplianceRuleRequest) =>
     api.post<ComplianceRule>('/compliance/rules', data),
-  getRestrictedProducts: () => 
+  getRestrictedProducts: () =>
     api.get<RestrictedProduct[]>('/compliance/restricted-products'),
 };
 
 // Trust Score API
 export const trustApi = {
-  getTrustScore: (companyId: number) => 
+  getTrustScore: (companyId: number) =>
     api.get<TrustScore>(`/trust/company/${companyId}`),
-  getTrustScoreSummary: (companyId: number) => 
+  getTrustScoreSummary: (companyId: number) =>
     api.get<TrustScoreSummary>(`/trust/company/${companyId}/summary`),
-  getCompanyBadges: (companyId: number) => 
+  getCompanyBadges: (companyId: number) =>
     api.get<Badge[]>(`/trust/company/${companyId}/badges`),
-  awardBadge: (data: AwardBadgeRequest) => 
+  awardBadge: (data: AwardBadgeRequest) =>
     api.post<Badge>('/trust/badges/award', data),
   adminOverrideScore: (data: AdminOverrideRequest) =>
     api.post<TrustScore>('/trust/admin/override', data),
@@ -361,13 +361,13 @@ export const trustApi = {
 export const disputeApi = {
   getMyDisputes: () => api.get<Dispute[]>('/disputes/my'),
   getDispute: (id: number) => api.get<Dispute>(`/disputes/${id}`),
-  createDispute: (data: CreateDisputeRequest) => 
+  createDispute: (data: CreateDisputeRequest) =>
     api.post<Dispute>('/disputes', data),
   updateStatus: (id: number, data: UpdateDisputeStatusRequest) =>
     api.put<Dispute>(`/disputes/${id}/status`, data),
   resolveDispute: (id: number, data: ResolveDisputeRequest) =>
     api.post<Dispute>(`/disputes/${id}/resolve`, data),
-  getMessages: (disputeId: number) => 
+  getMessages: (disputeId: number) =>
     api.get<DisputeMessage[]>(`/disputes/${disputeId}/messages`),
   sendMessage: (disputeId: number, content: string) =>
     api.post<DisputeMessage>(`/disputes/${disputeId}/messages`, { content: sanitizeInput(content) }),
@@ -375,7 +375,7 @@ export const disputeApi = {
 
 // Notification API
 export const notificationApi = {
-  getNotifications: (page = 0, size = 20) => 
+  getNotifications: (page = 0, size = 20) =>
     api.get<NotificationListResponse>(`/notifications?page=${page}&size=${Math.min(size, 100)}`),
   getUnread: () => api.get<Notification[]>('/notifications/unread'),
   getUnreadCount: () => api.get<{ count: number }>('/notifications/unread/count'),
@@ -387,14 +387,14 @@ export const notificationApi = {
 export const escrowApi = {
   getEscrow: (id: number) => api.get<EscrowPayment>(`/escrow/${id}`),
   getMyEscrows: () => api.get<EscrowPayment[]>('/escrow/my'),
-  createEscrow: (data: CreateEscrowRequest) => 
+  createEscrow: (data: CreateEscrowRequest) =>
     api.post<EscrowPayment>('/escrow', data),
   fundEscrow: (id: number) => api.post<EscrowPayment>(`/escrow/${id}/fund`, {}),
   completeMilestone: (milestoneId: number, notes?: string) =>
     api.post<Milestone>(`/escrow/milestones/${milestoneId}/complete`, { notes: notes ? sanitizeInput(notes) : undefined }),
   releaseMilestone: (milestoneId: number, notes?: string) =>
     api.post<Milestone>(`/escrow/milestones/${milestoneId}/release`, { notes: notes ? sanitizeInput(notes) : undefined }),
-  
+
   // Admin Escrow APIs
   adminGetAllEscrows: (page = 0, size = 50) =>
     api.get<any>(`/admin/escrow?page=${page}&size=${size}`),
@@ -610,6 +610,7 @@ export interface Milestone {
   id: number;
   milestoneType: string;
   name: string;
+  description?: string;
   amount: number;
   percentage: number;
   sequenceOrder: number;

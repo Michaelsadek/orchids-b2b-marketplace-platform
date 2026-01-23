@@ -23,7 +23,7 @@ export default function ProductCard({ product, viewMode = 'grid' }: ProductCardP
 
   if (viewMode === 'list') {
     return (
-      <Link href={`/marketplace/${product.id}`}>
+      <Link href={`/marketplace/product?id=${product.id}`}>
         <div className="bg-white rounded-lg shadow hover:shadow-md transition-shadow p-4 flex gap-4">
           <div className="w-40 h-32 relative flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
             {product.images && product.images.length > 0 ? (
@@ -88,7 +88,7 @@ export default function ProductCard({ product, viewMode = 'grid' }: ProductCardP
   }
 
   return (
-    <Link href={`/marketplace/${product.id}`}>
+    <Link href={`/marketplace/product?id=${product.id}`}>
       <div className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow overflow-hidden group">
         <div className="aspect-[4/3] relative bg-gray-100">
           {product.images && product.images.length > 0 ? (

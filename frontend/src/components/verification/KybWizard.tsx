@@ -3,7 +3,11 @@
 import React, { useState } from 'react';
 import api from '@/lib/api/api';
 
-export const KybWizard = () => {
+interface KybWizardProps {
+  onComplete?: () => void;
+}
+
+export const KybWizard = ({ onComplete }: KybWizardProps) => {
   const [formData, setFormData] = useState({
     companyName: '',
     registrationNumber: '',
@@ -24,7 +28,7 @@ export const KybWizard = () => {
     const uploadData = new FormData();
     uploadData.append('file', file);
     uploadData.append('docType', docType);
-    
+
     try {
       await api.post('/onboarding/documents', uploadData);
       alert(`${docType} uploaded successfully`);
@@ -45,7 +49,7 @@ export const KybWizard = () => {
   return (
     <div className="bg-white p-8 rounded shadow-lg max-w-2xl mx-auto">
       <h2 className="text-2xl font-bold mb-6">Company KYB Verification</h2>
-      
+
       {step === 1 && (
         <div className="space-y-4">
           <input name="companyName" placeholder="Company Legal Name" className="w-full border p-2 rounded" onChange={handleInputChange} />

@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
     
-    <groupId>com.tradehub</groupId>
-    <artifactId>marketplace</artifactId>
+    <groupId>com.teleport</groupId>
+    <artifactId>teleport-backend</artifactId>
     <version>1.0.0</version>
-    <name>TradeHub Marketplace</name>
-    <description>B2B Import-Export-Shipping Marketplace Platform</description>
+    <name>Teleport Marketplace</name>
+    <description>Teleport B2B Import-Export-Shipping Marketplace Platform</description>
     
     <properties>
         <java.version>17</java.version>
@@ -155,6 +155,20 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        
+        <!-- PDF Generation -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.1</version>
+        </dependency>
+        
+        <!-- H2 for testing -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

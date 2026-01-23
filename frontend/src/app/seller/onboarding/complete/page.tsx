@@ -1,11 +1,12 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircleIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
-import Navbar from '@/components/layout/Navbar';
+import { Navbar } from '@/components/layout/Navbar';
 
-export default function OnboardingCompletePage() {
+function OnboardingCompleteContent() {
   const searchParams = useSearchParams();
   const companyId = searchParams.get('company');
 
@@ -60,5 +61,13 @@ export default function OnboardingCompletePage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function OnboardingCompletePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full"></div></div>}>
+      <OnboardingCompleteContent />
+    </Suspense>
   );
 }

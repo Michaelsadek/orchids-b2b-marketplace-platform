@@ -24,7 +24,7 @@ export default function ReferralSystem() {
                     Grow Your Network, Earn Rewards
                 </h2>
                 <p className="text-slate-400 max-w-lg mb-8">
-                    Invite other businesses to join TradeHub. When they verify their company, you both receive $50 in platform credits and priority listing for 30 days.
+                    Invite other businesses to join Teleport. When they verify their company, you both receive $50 in platform credits and priority listing for 30 days.
                 </p>
 
                 <div className="flex flex-col md:flex-row gap-4 items-center mb-10">

@@ -1,0 +1,138 @@
+# Feature Flags Configuration
+# Production Feature Flag Settings for GA Launch
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: feature-flags
+  namespace: teleport-production
+data:
+  feature-flags.json: |
+    {
+      "version": "1.0.0",
+      "environment": "production",
+      "lastUpdated": "2026-01-20T23:45:00Z",
+      
+      "flags": {
+        
+        "KILL_SWITCH": {
+          "description": "Emergency platform shutdown - blocks all non-health endpoints",
+          "enabled": false,
+          "percentage": 0,
+          "allowedRoles": [],
+          "metadata": {
+            "severity": "critical",
+            "approvalRequired": "CTO",
+            "lastToggled": null
+          }
+        },
+        
+        "MAINTENANCE_MODE": {
+          "description": "Read-only mode - blocks all write operations",
+          "enabled": false,
+          "percentage": 0,
+          "allowedRoles": ["ADMIN"],
+          "metadata": {
+            "severity": "high",
+            "approvalRequired": "VP Engineering"
+          }
+        },
+        
+        "PAYMENTS_ENABLED": {
+          "description": "Enable/disable payment processing",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": ["BUYER", "SELLER", "IMPORTER", "EXPORTER", "ADMIN"],
+          "metadata": {
+            "severity": "critical",
+            "approvalRequired": "VP Engineering"
+          }
+        },
+        
+        "NEW_USER_REGISTRATION": {
+          "description": "Allow new user signups",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": [],
+          "metadata": {
+            "severity": "medium",
+            "rampUp": {
+              "week1": 100,
+              "week2": 1000,
+              "week5": "unlimited"
+            }
+          }
+        },
+        
+        "RFQ_CREATION": {
+          "description": "Allow RFQ creation",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": ["BUYER", "IMPORTER", "ADMIN"],
+          "metadata": {
+            "severity": "medium"
+          }
+        },
+        
+        "DOCUMENT_UPLOAD": {
+          "description": "Enable document upload functionality",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": ["BUYER", "SELLER", "IMPORTER", "EXPORTER", "ADMIN"],
+          "metadata": {
+            "severity": "low"
+          }
+        },
+        
+        "GDPR_DATA_EXPORT": {
+          "description": "Enable GDPR data export for users",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": [],
+          "metadata": {
+            "mandatory": true,
+            "regulation": "GDPR Art. 20"
+          }
+        },
+        
+        "GDPR_ACCOUNT_DELETION": {
+          "description": "Enable GDPR account deletion for users",
+          "enabled": true,
+          "percentage": 100,
+          "allowedRoles": [],
+          "metadata": {
+            "mandatory": true,
+            "regulation": "GDPR Art. 17"
+          }
+        }
+      },
+      
+      "trafficRamp": {
+        "description": "GA traffic ramp-up configuration",
+        "phases": [
+          {
+            "name": "Soft Launch",
+            "week": 1,
+            "maxUsers": 100,
+            "signupEnabled": true,
+            "inviteOnly": true
+          },
+          {
+            "name": "Limited GA",
+            "week": "2-4",
+            "maxUsers": 1000,
+            "signupEnabled": true,
+            "inviteOnly": false
+          },
+          {
+            "name": "Full GA",
+            "week": "5+",
+            "maxUsers": "unlimited",
+            "signupEnabled": true,
+            "inviteOnly": false
+          }
+        ],
+        "currentPhase": "Soft Launch"
+      }
+    }

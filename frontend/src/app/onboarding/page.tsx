@@ -4,12 +4,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { kycApi, kybApi, KycPermissions, KybPermissions } from '@/lib/api/verification-service';
-import KycWizard from '@/components/verification/KycWizard';
-import KybWizard from '@/components/verification/KybWizard';
+import { KycWizard } from '@/components/verification/KycWizard';
+import { KybWizard } from '@/components/verification/KybWizard';
 import VerificationStatus from '@/components/verification/VerificationStatus';
-import { 
-  BuildingOfficeIcon, 
-  UserIcon, 
+import {
+  BuildingOfficeIcon,
+  UserIcon,
   ShieldCheckIcon,
   ArrowRightIcon,
   CheckCircleIcon
@@ -35,7 +35,7 @@ export default function OnboardingPage() {
     try {
       const kycRes = await kycApi.getPermissions();
       setKycStatus(kycRes.data.data);
-      
+
       if (user?.companyId) {
         const kybRes = await kybApi.getPermissions(user.companyId);
         setKybStatus(kybRes.data.data);
@@ -97,7 +97,7 @@ export default function OnboardingPage() {
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Identity Verification</h1>
             <p className="text-gray-600 max-w-xl mx-auto">
-              To ensure a safe trading environment and comply with international trade regulations, 
+              To ensure a safe trading environment and comply with international trade regulations,
               we need to verify your identity before you can access trading features.
             </p>
           </div>
@@ -177,8 +177,8 @@ export default function OnboardingPage() {
           <div className="mt-8 bg-blue-50 rounded-lg p-4">
             <h4 className="font-medium text-blue-900 mb-2">Why is verification required?</h4>
             <p className="text-sm text-blue-700">
-              TradeHub follows FATF (Financial Action Task Force) standards and World Bank trade compliance 
-              guidelines. Verification helps prevent fraud, money laundering, and ensures all traders are 
+              Teleport follows FATF (Financial Action Task Force) standards and World Bank trade compliance
+              guidelines. Verification helps prevent fraud, money laundering, and ensures all traders are
               legitimate businesses or individuals.
             </p>
           </div>
@@ -196,7 +196,7 @@ export default function OnboardingPage() {
         >
           &larr; Back to selection
         </button>
-        
+
         {selectedType === 'ASSISTED_TRADER' ? (
           <KycWizard onComplete={handleVerificationComplete} />
         ) : (
